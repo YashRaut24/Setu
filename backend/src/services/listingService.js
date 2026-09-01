@@ -12,4 +12,28 @@ const getAllListings = async () => {
     return listings;
 }
 
-export default { createListing, getAllListings };
+const getListingById = async (id) => {
+  const listing = await Listing.findById(id);
+
+  return listing;
+};
+
+const updateListing  = async (id, data) => {
+  const listing = await Listing.findByIdAndUpdate(
+    id,
+    data,
+    {
+      new: true,
+      runValidators: true
+    }
+  )
+  return listing;
+}
+
+const deleteListing = async (id) => {
+  const listing = await Listing.findByIdAndDelete(id);
+
+  return listing;
+};
+
+export default { createListing, getAllListings, getListingById, updateListing, deleteListing };

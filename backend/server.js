@@ -21,6 +21,12 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  if (err.name === "CastError") {
+    return res.status(400).json({
+      message: "Invalid ID format"
+    });
+  }
+
   console.error(err);
 
   res.status(500).json({
@@ -28,4 +34,4 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(process.env.PORT,()=>console.log("Sever running successfully"))
+app.listen(5000,()=>console.log("Sever running successfully"))
