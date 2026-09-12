@@ -19,14 +19,19 @@ const signup = async (email, password) => {
 };
 
 const login = async (email, password) => {
+
+  if (!email || !password) {
+    const err = new Error("Email and password are required");
+    err.statusCode = 400;
+    throw err;
+  }
+
   const user = await User.findOne({ email });
 
   if (!user) {
-    throw new Error("You need to create your account first");
-  }
-
-  if (!email || !password){
-    throw new Error("Invalid email or password, please try again");
+    const err = new Error("Invalid email or password");
+    err.statusCode = 401;
+    throw err;
   }
 
   const passwordMatches = await bcrypt.compare(
@@ -35,7 +40,9 @@ const login = async (email, password) => {
   );
 
   if (!passwordMatches) {
-    throw new Error("Invalid email or password");
+    const err = new Error("Invalid email or password");
+    err.statusCode = 401;
+    throw err;
   }
 
   const token = jwt.sign(
@@ -45,5 +52,4 @@ const login = async (email, password) => {
 
   return token;
 };
-
 export default { signup, login };

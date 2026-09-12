@@ -22,15 +22,14 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   if (err.name === "CastError") {
-    return res.status(400).json({
-      message: "Invalid ID format"
-    });
+    err.statusCode = 400;
+    err.message = "Invalid ID format";
   }
 
   console.error(err);
 
-  res.status(500).json({
-    message: "Something went wrong"
+  res.status(err.statusCode || 500).json({
+    message: err.message || "Something went wrong"
   });
 });
 
