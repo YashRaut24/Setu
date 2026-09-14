@@ -6,18 +6,20 @@ const listingSchema = new mongoose.Schema(
       type: String,
       required: true
     },
-
     category: {
       type: String,
       required: true
     },
-
     description: {
       type: String
     },
-
     location: {
       type: String
+    },
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
     }
   },
   {

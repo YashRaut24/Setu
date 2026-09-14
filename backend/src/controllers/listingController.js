@@ -12,7 +12,8 @@ const createListing = async (req, res, next) => {
 
     const listing = await listingService.createListing({
       name,
-      category
+      category,
+      owner: req.user.userId
     });
 
     res.status(201).json(listing);
@@ -49,27 +50,8 @@ const getListingById = async (req, res, next) => {
 };
 
 const updateListing = async (req, res, next) => {
-  try{
-    const listing = await listingService.updateListing(
-      req.params.id,
-      req.body || {}
-    );
-
-    if(!listing){
-      return res.status(404).json({
-        message: "Listing not found"
-      });
-    }
-
-    res.status(200).json(listing);
-  } catch (err) {
-    next(err);
-  }
-}
-
-const deleteListing = async (req, res, next) => {
   try {
-    const listing = await listingService.deleteListing(req.params.id);
+    const listing = await listingService.getListingById(req.params.id);
 
     if (!listing) {
       return res.status(404).json({
@@ -77,7 +59,44 @@ const deleteListing = async (req, res, next) => {
       });
     }
 
-    res.status(200).json(listing);
+    if (listing.owner.toString() !== req.user.userId.toString()) {
+      return res.status(403).json({
+        message: "You are not authorized to modify this listing"
+      });
+    }
+
+    const updatedListing = await listingService.updateListing(
+      req.params.id,
+      req.body || {}
+    );
+
+    res.status(200).json(updatedListing);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const deleteListing = async (req, res, next) => {
+  try {
+    const listing = await listingService.getListingById(req.params.id);
+
+    if (!listing) {
+      return res.status(404).json({
+        message: "Listing not found"
+      });
+    }
+
+    if (listing.owner.toString() !== req.user.userId.toString()) {
+      return res.status(403).json({
+        message: "You are not authorized to delete this listing"
+      });
+    }
+
+    const deletedListing = await listingService.deleteListing(
+      req.params.id
+    );
+
+    res.status(200).json(deletedListing);
   } catch (err) {
     next(err);
   }
