@@ -8,10 +8,13 @@ router.post("/", authMiddleware, listingController.createListing);
 
 router.get("/", listingController.getListings);
 
+router.get("/:id/health-score",listingController.getHealthScore);
+
 router.get("/:id", listingController.getListingById);
 
 router.put("/:id", authMiddleware, listingController.updateListing);
 
 router.delete("/:id", authMiddleware, listingController.deleteListing);
+
 
 export default router;

@@ -1,4 +1,5 @@
 import listingService from "../services/listingService.js";
+import healthScoreService from "../services/healthScoreService.js";
 
 const createListing = async (req, res, next) => {
   try {
@@ -32,6 +33,27 @@ const getListings = async (req, res, next) => {
     }
 
 }
+
+const getHealthScore = async (req, res, next) => {
+  try {
+    const listing = await listingService.getListingById(
+      req.params.id
+    );
+
+    if (!listing) {
+      return res.status(404).json({
+        message: "Listing not found"
+      });
+    }
+
+    const healthScore =
+      healthScoreService.calculateHealthScore(listing);
+
+    res.status(200).json(healthScore);
+  } catch (err) {
+    next(err);
+  }
+};
 
 const getListingById = async (req, res, next) => {
   try {
@@ -102,4 +124,4 @@ const deleteListing = async (req, res, next) => {
   }
 };
 
-export default {createListing, getListings, getListingById, updateListing, deleteListing};
+export default {createListing, getListings, getListingById, updateListing, deleteListing, getHealthScore};
